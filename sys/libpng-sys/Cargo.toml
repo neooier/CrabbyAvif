@@ -1,5 +1,8 @@
 [package]
-name = "libpng-sys"
+name = "crabby-avif-libpng-sys"
+description = "Internal libpng bindings for crabby-avif"
+license-file.workspace = true
+repository.workspace = true
 version = "0.1.0"
 edition = "2021"
 

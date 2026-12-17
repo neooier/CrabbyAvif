@@ -1,5 +1,8 @@
 [package]
-name = "ndk-sys"
+name = "crabby-avif-ndk-sys"
+description = "Internal Android Media NDK bindings for crabby-avif"
+license-file.workspace = true
+repository.workspace = true
 version = "0.1.0"
 edition = "2021"
 

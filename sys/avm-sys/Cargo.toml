@@ -1,5 +1,8 @@
 [package]
-name = "avm-sys"
+name = "crabby-avif-avm-sys"
+description = "Internal libavm bindings for crabby-avif"
+license-file.workspace = true
+repository.workspace = true
 version = "0.1.0"
 edition = "2021"
 

@@ -89,7 +89,7 @@ fn main() -> Result<(), String> {
 
     // Generate bindings.
     let header_file = PathBuf::from(&project_root).join("wrapper.h");
-    let outfile = PathBuf::from(&project_root).join("aom.rs");
+    let outfile = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("aom.rs");
     let bindings = bindgen::Builder::default()
         .header(header_file.into_os_string().into_string().unwrap())
         .clang_args(&include_paths)

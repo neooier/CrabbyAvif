@@ -1,5 +1,8 @@
 [package]
-name = "libyuv-sys"
+name = "crabby-avif-libyuv-sys"
+description = "Internal libyuv bindings for crabby-avif"
+license-file.workspace = true
+repository.workspace = true
 version = "0.1.0"
 edition = "2021"
 

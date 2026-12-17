@@ -2,6 +2,35 @@
 
 We'd love to accept your patches and contributions to this project.
 
+## Checking registry packages locally
+
+Use a recent stable Cargo with workspace packaging support. Run from a clean
+checkout with libclang and the native development libraries discoverable by
+pkg-config. Cargo verifies extracted archives, so libraries built only under
+`sys/` in the checkout are unavailable to those builds.
+
+For a dav1d-only check:
+
+```sh
+cargo package --workspace --no-default-features --features crabby-avif/dav1d
+python3 tools/test_registry.py
+```
+
+For the default features, also provide libyuv, libpng and libsharpyuv:
+
+```sh
+cargo package --workspace
+python3 tools/test_registry.py --defaults
+```
+
+Use `--workspace` so Cargo can resolve all eight private bindings during
+verification, including optional ones that are not yet on crates.io. The script
+uses Cargo's staging index under `target/package/tmp-registry`, checks archive
+hashes, and points sibling entries at a temporary file registry. A separate
+consumer installs the unchanged archives by version and decodes a five-frame
+sample. Other dependencies are still resolved on crates.io. No upload endpoint
+or registry credentials are required.
+
 ## Before you begin
 
 ### Sign our Contributor License Agreement

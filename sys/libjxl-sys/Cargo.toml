@@ -1,5 +1,8 @@
 [package]
-name = "libjxl-sys"
+name = "crabby-avif-libjxl-sys"
+description = "Internal libjxl bindings for crabby-avif"
+license-file.workspace = true
+repository.workspace = true
 version = "0.1.0"
 edition = "2021"
 

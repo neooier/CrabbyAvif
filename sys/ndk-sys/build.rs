@@ -47,7 +47,7 @@ fn main() -> Result<(), String> {
     // Generate bindings.
     let project_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let header_file = PathBuf::from(&project_root).join("wrapper.h");
-    let outfile = PathBuf::from(&project_root).join(path_buf(&["src", "bindings.rs"]));
+    let outfile = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("bindings.rs");
     let host_tag = "linux-x86_64"; // TODO: Support windows and mac.
     let sysroot = format!(
         "{}/toolchains/llvm/prebuilt/{}/sysroot/",
