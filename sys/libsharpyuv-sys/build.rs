@@ -21,17 +21,8 @@ use std::env;
 use std::path::Path;
 use std::path::PathBuf;
 
-fn main() -> Result<(), String> {
-    println!("cargo:rerun-if-changed=build.rs");
-    // Note that https://doc.rust-lang.org/cargo/reference/features.html#build-scripts
-    // recommends using option_env!("CARGO_FEATURE_LIBSHARPYUV").is_some() instead of
-    // !cfg!(feature = "libsharpyuv") but the former did not work and the latter does.
-    if !cfg!(feature = "libsharpyuv") {
-        // The feature is disabled at the top level. Do not build this dependency.
-        return Ok(());
-    }
-
-    let build_target = std::env::var("TARGET").unwrap();
+pub(super) fn build(project_root: PathBuf) -> Result<(), String> {
+    let build_target = env::var("TARGET").unwrap();
     let build_dir = if build_target.contains("android") {
         if build_target.contains("x86_64") {
             "build.android/x86_64"
@@ -48,7 +39,6 @@ fn main() -> Result<(), String> {
         "build"
     };
 
-    let project_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let abs_library_dir = PathBuf::from(&project_root).join("libwebp");
     let abs_object_dir = PathBuf::from(&abs_library_dir).join(build_dir);
     let library_file = PathBuf::from(&abs_object_dir).join(if cfg!(target_os = "windows") {

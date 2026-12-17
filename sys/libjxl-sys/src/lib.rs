@@ -16,7 +16,7 @@
 extern crate link_cplusplus;
 
 #[allow(warnings)]
-#[cfg(feature = "libjxl")]
+#[cfg(feature = "jpegxl")]
 pub mod bindings {
     // Blaze does not support the `OUT_DIR` configuration used by Cargo. Instead, it specifies a
     // complete path to the generated bindings as an environment variable.

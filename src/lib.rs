@@ -27,6 +27,17 @@
 #![deny(clippy::disallowed_methods, clippy::disallowed_macros)]
 #![cfg_attr(test, allow(clippy::disallowed_methods, clippy::disallowed_macros))]
 
+// Only the generated FFI wrappers need the unsafe allowances below. Keep
+// the module names visible to the codecs through their existing crate imports.
+// Non-Cargo builds provide the same names as external crates.
+#[cfg(not(any(google3, android_soong)))]
+#[allow(unsafe_code, unsafe_op_in_unsafe_fn)]
+#[path = "../sys/mod.rs"]
+mod sys;
+#[cfg(not(any(google3, android_soong)))]
+#[allow(unused_imports)]
+use sys::*;
+
 #[macro_use]
 mod internal_utils;
 

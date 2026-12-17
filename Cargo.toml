@@ -1,14 +1,13 @@
-workspace = { members = [
-  "sys/aom-sys",
-  "sys/dav1d-sys",
-  "sys/libpng-sys",
-  "sys/libsharpyuv-sys",
-  "sys/libyuv-sys",
-  "sys/ndk-sys",
-] }
-
 [package]
 name = "crabby-avif"
+description = "AVIF parser, decoder and encoder"
+license = "Apache-2.0"
+repository = "https://github.com/webmproject/CrabbyAvif"
+include = [
+  "/src/**", "/build.rs", "/cbindgen.toml", "/include/**", "/README.md", "/LICENSE",
+  "/sys/mod.rs", "/sys/*-sys/build.rs", "/sys/*-sys/src/lib.rs", "/sys/*-sys/wrapper.h",
+  "/sys/ndk-sys/src/empty.rs", "/sys/ndk-sys/mediaimage2_wrapper.hpp",
+]
 version = "0.1.0"
 edition = "2021"     # Rust version
 
@@ -18,42 +17,8 @@ crate-type = ["rlib", "cdylib", "staticlib"]
 [dependencies]
 libc = { version = "0.2.152" }
 
-# The dependencies below are also workspace members in order to include their
-# custom wrappers (lib.rs) in this project. However, even if their respective
-# features are disabled, workspace members are still parsed by rust-analyzer
-# (for example with cargo check --workspace, which is VSCode's default behavior)
-# and some of the build scripts (build.rs) can panic or return errors when they
-# cannot find the underlying dependency. To avoid that, the wrappers and build
-# scripts are guarded by a dependency-level feature, which is only enabled if
-# the dependency itself is enabled, and that is only the case if the top-level
-# feature is enabled too. The dependency-level features and the top-level
-# features have the same names for simplicity, they are just "forwarded down".
-ndk-sys = { version = "0.1.0", path = "sys/ndk-sys", features = [
-  "android_mediacodec",
-], optional = true }
-dav1d-sys = { version = "0.1.0", path = "sys/dav1d-sys", features = [
-  "dav1d",
-], optional = true }
-
-libyuv-sys = { version = "0.1.0", path = "sys/libyuv-sys", features = [
-  "libyuv",
-], optional = true }
-libsharpyuv-sys = { version = "0.1.0", path = "sys/libsharpyuv-sys", features = [
-  "libsharpyuv",
-], optional = true }
-aom-sys = { version = "0.1.0", path = "sys/aom-sys", features = [
-  "aom",
-], optional = true }
-avm-sys = { version = "0.1.0", path = "sys/avm-sys", features = [
-  "avm",
-], optional = true }
-libjxl-sys = { version = "0.1.0", path = "sys/libjxl-sys", features = [
-  "libjxl",
-], optional = true }
+link-cplusplus = { version = "1", optional = true }
 jxl = { version = "0.8", optional = true }
-libpng-sys = { version = "0.1.0", path = "sys/libpng-sys", features = [
-  "png",
-], optional = true }
 
 clap = { version = "4.5.28", features = ["derive"], optional = true }
 clap_derive = { version = "4.5.28", optional = true }
@@ -79,26 +44,27 @@ tempfile = "3.8.1"
 rand = "0.10.1"
 
 [build-dependencies]
-bindgen = "0.72.1"
-cbindgen = "0.26.0"
+bindgen = { version = "0.72.1", optional = true }
+cbindgen = { version = "0.26.0", optional = true }
+pkg-config = { version = "0.3.29", optional = true }
 
 [features]
 default = ["dav1d", "libyuv", "png", "jpeg", "gif", "sharpyuv"]
 cli = ["dep:clap", "dep:clap_derive"]
-capi = []
-dav1d = ["dep:dav1d-sys"]
-libyuv = ["dep:libyuv-sys"]
-android_mediacodec = ["dep:ndk-sys"]
+capi = ["dep:cbindgen"]
+dav1d = ["dep:bindgen", "dep:pkg-config"]
+libyuv = ["dep:bindgen", "dep:pkg-config"]
+android_mediacodec = ["dep:bindgen"]
 heic = []
 disable_cfi = []
-aom = ["dep:aom-sys", "encoder"]
+aom = ["dep:bindgen", "dep:pkg-config", "encoder"]
 encoder = []
-avm = ["dep:avm-sys"]
-png = ["dep:libpng-sys", "dep:md-5"]
+avm = ["dep:bindgen", "dep:link-cplusplus"]
+png = ["dep:bindgen", "dep:pkg-config", "dep:md-5"]
 jpeg = ["dep:image", "dep:xml-rs", "dep:zune-jpeg"]
 gif = ["dep:gif", "dep:gif-dispose"]
-sharpyuv = ["dep:libsharpyuv-sys"]
-jpegxl = ["dep:libjxl-sys", "dep:jxl"]
+sharpyuv = ["dep:bindgen", "dep:pkg-config"]
+jpegxl = ["dep:bindgen", "dep:link-cplusplus", "dep:jxl"]
 satofloat = []
 native_av1 = []
 native_av1_simd = ["native_av1"]

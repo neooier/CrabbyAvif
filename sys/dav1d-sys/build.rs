@@ -22,14 +22,8 @@ use std::path::PathBuf;
 
 extern crate pkg_config;
 
-fn main() -> Result<(), String> {
-    println!("cargo:rerun-if-changed=build.rs");
-    if !cfg!(feature = "dav1d") {
-        // The feature is disabled at the top level. Do not build this dependency.
-        return Ok(());
-    }
-
-    let build_target = std::env::var("TARGET").unwrap();
+pub(super) fn build(project_root: PathBuf) -> Result<(), String> {
+    let build_target = env::var("TARGET").unwrap();
     let build_dir = if build_target.contains("android") {
         if build_target.contains("x86_64") {
             "build.android/x86_64"
@@ -48,7 +42,6 @@ fn main() -> Result<(), String> {
         "build"
     };
 
-    let project_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     // Prefer locally built dav1d if available.
     let abs_library_dir = PathBuf::from(&project_root).join("dav1d");
     let abs_object_dir = PathBuf::from(&abs_library_dir).join(build_dir).join("src");

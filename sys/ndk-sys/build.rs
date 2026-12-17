@@ -22,14 +22,8 @@ fn path_buf(inputs: &[&str]) -> PathBuf {
     path
 }
 
-fn main() -> Result<(), String> {
-    println!("cargo:rerun-if-changed=build.rs");
-    if !cfg!(feature = "android_mediacodec") {
-        // The feature is disabled at the top level. Do not build this dependency.
-        return Ok(());
-    }
-
-    let build_target = std::env::var("TARGET").unwrap();
+pub(super) fn build(project_root: PathBuf) -> Result<(), String> {
+    let build_target = env::var("TARGET").unwrap();
     if !build_target.contains("android") {
         println!("cargo::warning=Not an android target: {build_target}");
         // Define CRABBYAVIF_ANDROID_NDK_MEDIA_BINDINGS_RS to avoid src/lib.rs
@@ -37,7 +31,7 @@ fn main() -> Result<(), String> {
         // Point to an empty file as a no-op.
         println!(
             "cargo:rustc-env=CRABBYAVIF_ANDROID_NDK_MEDIA_BINDINGS_RS={}",
-            PathBuf::from(&PathBuf::from(env!("CARGO_MANIFEST_DIR")))
+            project_root
                 .join(path_buf(&["src", "empty.rs"]))
                 .display()
         );
@@ -45,9 +39,8 @@ fn main() -> Result<(), String> {
     };
 
     // Generate bindings.
-    let project_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let header_file = PathBuf::from(&project_root).join("wrapper.h");
-    let outfile = PathBuf::from(&project_root).join(path_buf(&["src", "bindings.rs"]));
+    let outfile = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("bindings.rs");
     let host_tag = "linux-x86_64"; // TODO: Support windows and mac.
     let sysroot = format!(
         "{}/toolchains/llvm/prebuilt/{}/sysroot/",

@@ -2,6 +2,15 @@
 
 We'd love to accept your patches and contributions to this project.
 
+## Checking the Rust package
+
+Run `cargo package` to verify the default features or
+`cargo package --no-default-features --features dav1d` for a decoder-only build.
+The eight binding directories under `sys/` are private modules in the same crate.
+Cargo compiles the extracted archive. Install libclang and provide the enabled
+native development libraries through pkg-config, as checkout-local builds of
+those libraries stay out of the package.
+
 ## Before you begin
 
 ### Sign our Contributor License Agreement

@@ -15,7 +15,31 @@
 #[cfg(feature = "capi")]
 use std::path::PathBuf;
 
-fn main() {
+// Compile only enabled backends and resolve each wrapper relative to its
+// original directory, including native libraries built from the checkout.
+macro_rules! native {
+    ($feature:literal, $script:literal) => {
+        #[cfg(feature = $feature)]
+        {
+            #[path = $script]
+            mod backend;
+            println!("cargo:rerun-if-changed={}", $script);
+            let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join($script);
+            backend::build(script.parent().unwrap().to_owned())?;
+        }
+    };
+}
+
+fn main() -> Result<(), String> {
+    native!("aom", "sys/aom-sys/build.rs");
+    native!("avm", "sys/avm-sys/build.rs");
+    native!("dav1d", "sys/dav1d-sys/build.rs");
+    native!("jpegxl", "sys/libjxl-sys/build.rs");
+    native!("png", "sys/libpng-sys/build.rs");
+    native!("sharpyuv", "sys/libsharpyuv-sys/build.rs");
+    native!("libyuv", "sys/libyuv-sys/build.rs");
+    native!("android_mediacodec", "sys/ndk-sys/build.rs");
+
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=cbindgen.toml");
     #[cfg(feature = "capi")]
@@ -31,4 +55,5 @@ fn main() {
             .unwrap()
             .write_to_file(header_file);
     }
+    Ok(())
 }

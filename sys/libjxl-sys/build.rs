@@ -20,18 +20,11 @@ use std::env;
 use std::path::Path;
 use std::path::PathBuf;
 
-fn main() -> Result<(), String> {
-    println!("cargo:rerun-if-changed=build.rs");
-    if !cfg!(feature = "libjxl") {
-        // The feature is disabled at the top level. Do not build this dependency.
-        return Ok(());
-    }
-
-    let build_target = std::env::var("TARGET").unwrap();
+pub(super) fn build(project_root: PathBuf) -> Result<(), String> {
+    let build_target = env::var("TARGET").unwrap();
     assert!(!build_target.contains("android"));
     let build_dir = "build";
 
-    let project_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let abs_library_dir = PathBuf::from(&project_root).join("libjxl");
 
     let abs_build_dir = PathBuf::from(&abs_library_dir).join(build_dir);
